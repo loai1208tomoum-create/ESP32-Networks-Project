@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ESP32 Controller</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #101827;
+            color: white;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 25px 15px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: auto;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+        }
+
+        button {
+            border: none;
+            padding: 16px;
+            width: 46%;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .on {
+            background: #16a34a;
+        }
+
+        .off {
+            background: #dc2626;
+        }
+
+        .counter {
+            font-size: 60px;
+            color: #38bdf8;
+            margin: 15px;
+        }
+
+        .indicator {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #64748b;
+            display: inline-block;
+        }
+
+        #connection {
+            color: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>ESP32 Controller</h1>
+    <p class="subtitle">CSEN B403 | Networks Project</p>
+
+    <p id="connection">Connecting...</p>
+
+    <div class="card">
+        <h2>LED Control</h2>
+
+        <div class="indicator" id="indicator"></div>
+
+        <h3 id="ledState">UNKNOWN</h3>
+
+        <button class="on" onclick="setLED('on')">
+            POWER ON
+        </button>
+
+        <button class="off" onclick="setLED('off')">
+            POWER OFF
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>Touch Counter</h2>
+        <div class="counter" id="touchCount">0</div>
+        <p>Total touches since startup</p>
+    </div>
+
+</div>
+<div class="container">
+    <div class="card">
+        <h2>Connected Devices</h2>
+
+        <p id="deviceCount">0 connected devices</p>
+
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; font-size: 13px;">
+                <thead>
+                    <tr>
+                        <th>MAC Address</th>
+                        <th>IP Address</th>
+                        <th>Access</th>
+                    </tr>
+                </thead>
+
+                <tbody id="clientList"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script>
+
+    async function updateStatus() {
+        try {
+            const response = await fetch('/api/status');
+
+            if (!response.ok) {
+                throw new Error('Request failed');
+            }
+
+            const data = await response.json();
+
+            document.getElementById('ledState')
+                .textContent = data.led.toUpperCase();
+
+            document.getElementById('touchCount')
+                .textContent = data.touches;
+
+            document.getElementById('indicator')
+                .style.background =
+                data.led === 'on' ? '#22c55e' : '#64748b';
+
+            document.getElementById('connection')
+                .textContent = 'ESP32 Connected';
+
+            document.getElementById('connection')
+                .style.color = '#22c55e';
+
+        } catch (error) {
+            document.getElementById('connection')
+                .textContent = 'ESP32 Disconnected';
+
+            document.getElementById('connection')
+                .style.color = '#ef4444';
+        }
+    }
+
+
+    async function setLED(state) {
+        try {
+            const response = await fetch('/api/led', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({state: state})
+            });
+
+            if (!response.ok) {
+                throw new Error('Request failed');
+            }
+
+            await updateStatus();
+
+        } catch (error) {
+            alert('Unable to control ESP32');
+        }
+    }
+
+async function updateClients() {
+    try {
+        const response = await fetch('/api/clients');
+
+        if (!response.ok) {
+            throw new Error('Request failed');
+        }
+
+        const clients = await response.json();
+
+        const table = document.getElementById('clientList');
+        table.textContent = '';
+
+        document.getElementById('deviceCount').textContent =
+            clients.length + ' connected devices';
+
+        for (const client of clients) {
+            const row = table.insertRow();
+
+            row.insertCell().textContent = client.mac;
+            row.insertCell().textContent = client.ip || 'Unknown';
+
+            const access = row.insertCell();
+
+            access.textContent =
+                client.allowed ? 'Allowed' : 'Denied';
+
+            access.style.color =
+                client.allowed ? '#22c55e' : '#ef4444';
+        }
+
+    } catch (error) {
+        document.getElementById('clientList').textContent = '';
+        document.getElementById('deviceCount').textContent =
+            'Device list unavailable';
+    }
+}
+
+async function pollClients() {
+    await updateClients();
+    setTimeout(pollClients, 2000);
+}
+
+pollClients();
+    async function pollStatus() {
+        await updateStatus();
+        setTimeout(pollStatus, 500);
+    }
+
+    pollStatus();
+
+</script>
+
+</body>
+</html>

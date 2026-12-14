@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.bin
+main_backup.py
+allowed_macs.json
