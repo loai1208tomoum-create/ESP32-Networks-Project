@@ -212,12 +212,20 @@ th {
                 .style.color = '#22c55e';
 
         } catch (error) {
-            document.getElementById('connection')
-                .textContent = 'ESP32 Disconnected';
+    document.getElementById('connection').textContent =
+        'ESP32 Disconnected - Reconnecting...';
 
-            document.getElementById('connection')
-                .style.color = '#ef4444';
-        }
+    document.getElementById('connection').style.color =
+        '#ef4444';
+
+    document.getElementById('ledState').textContent =
+        'UNKNOWN';
+
+    document.getElementById('indicator').style.background =
+        '#64748b';
+
+    document.getElementById('touchCount').textContent = '--';
+}
     }
 
 
