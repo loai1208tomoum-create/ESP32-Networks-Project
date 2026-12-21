@@ -263,8 +263,15 @@ async function updateClients() {
         const table = document.getElementById('clientList');
         table.textContent = '';
 
-        document.getElementById('deviceCount').textContent =
-            clients.length + ' connected devices';
+       const allowedCount = clients.filter(c => c.allowed).length;
+
+const deniedCount = clients.length - allowedCount;
+
+const label = clients.length === 1 ? ' device' : ' devices';
+
+document.getElementById('deviceCount').textContent =
+    clients.length + label + ' | Allowed: ' + allowedCount +
+    ' | Denied: ' + deniedCount;
 
         for (const client of clients) {
             const row = table.insertRow();
