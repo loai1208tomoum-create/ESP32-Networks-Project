@@ -7,7 +7,7 @@ import sys
 from machine import Pin, TouchPad
 
 # Replace NN with the actual team number.
-SSID = 'CN-TeamNN'
+SSID = 'CN-Team28'
 PASSWORD = 'CNproject123'
 # Add registered MAC addresses here, using lowercase colon-separated format.
 ALLOWED_MACS = set([
