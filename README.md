@@ -16,7 +16,7 @@ The ESP32 hosts a local Wi-Fi network and HTTP dashboard. Registered clients can
 ## Network and design decisions
 
 - **Link layer:** WPA2-PSK protects the access point.
-- **SSID:** CN-TeamNN (placeholder retained by team).
+- **SSID:** CN-Team28 (placeholder retained by team).
 - **IP layer:** DHCP assigns client addresses automatically.
 - **ESP32:** 192.168.4.1/24; TCP port 80.
 - **TCP:** Non-blocking sockets and `select.poll()` manage up to eight connections; incomplete requests time out.
