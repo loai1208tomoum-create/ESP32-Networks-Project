@@ -74,6 +74,59 @@
         #connection {
             color: #94a3b8;
         }
+   /* Mobile layout and keyboard accessibility */
+.card {
+    border: 1px solid #334155;
+}
+
+button:focus-visible {
+    outline: 3px solid #38bdf8;
+    outline-offset: 3px;
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+th, td {
+    padding: 8px 4px;
+}
+
+th {
+    background: #334155;
+}
+
+@media (max-width: 480px) {
+    body {
+        padding: 15px 10px;
+    }
+
+    .card {
+        padding: 18px 12px;
+    }
+
+    h1 {
+        font-size: 26px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    button {
+        width: 48%;
+        padding: 14px 6px;
+        font-size: 14px;
+    }
+
+    .counter {
+        font-size: 52px;
+    }
+
+    th, td {
+        font-size: 11px;
+    }
+}
     </style>
 </head>
 
